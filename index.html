@@ -16,14 +16,14 @@
           <span class="brand-name">MAISON NOIRE<small>PARIS · RÉSERVATIONS</small></span>
         </a>
         <div class="auth-loading" id="auth-loading" role="status" hidden>Vérification de votre session…</div>
-        <form class="auth-form" id="login-form">
+        <form class="auth-form" id="login-form" method="post">
           <p class="eyebrow">ESPACE ÉQUIPE</p>
           <h1 id="auth-title">Connexion<span class="heading-period">.</span></h1>
           <p class="auth-description">Connectez-vous avec le compte fourni par l’administrateur.</p>
           <label for="login-email">Adresse e-mail</label>
-          <input id="login-email" name="email" type="email" autocomplete="username" required maxlength="254">
+          <input id="login-email" type="email" autocomplete="username" required maxlength="254">
           <label for="login-password">Mot de passe</label>
-          <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+          <input id="login-password" type="password" autocomplete="current-password" required>
           <p class="auth-error" id="auth-error" role="alert" hidden></p>
           <button class="button button-primary auth-submit" id="login-submit" type="submit">Se connecter <span>→</span></button>
           <p class="form-note">Les inscriptions sont désactivées. Demandez un compte à l’administrateur.</p>
@@ -190,6 +190,7 @@
         <footer class="page-footer"><span>MAISON NOIRE · PARIS</span><span>Réservations disponibles le vendredi & samedi</span><span>v1.0</span></footer>
       </main>
     </div>
+    <script type="module" src="login-guard.js"></script>
     <script type="module" src="app.js"></script>
   </body>
 </html>
