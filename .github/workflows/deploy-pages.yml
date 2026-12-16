@@ -31,8 +31,21 @@ jobs:
       - name: Build site
         run: npm run build
         env:
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || 'https://tqtycdizzfaizwhxnxix.supabase.co' }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY || 'sb_publishable_Pa6cv60lNIOgTVDeIGG3jQ_LDKtG9YT' }}
+      - name: Verify Supabase configuration in build
+        run: |
+          if ! grep -R -F --include='*.js' -- "$VITE_SUPABASE_URL" dist/assets >/dev/null; then
+            echo "::error::Supabase URL is missing from the built site."
+            exit 1
+          fi
+          if ! grep -R -F --include='*.js' -- "$VITE_SUPABASE_ANON_KEY" dist/assets >/dev/null; then
+            echo "::error::Supabase publishable key is missing from the built site."
+            exit 1
+          fi
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || 'https://tqtycdizzfaizwhxnxix.supabase.co' }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY || 'sb_publishable_Pa6cv60lNIOgTVDeIGG3jQ_LDKtG9YT' }}
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload Pages artifact

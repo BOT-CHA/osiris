@@ -31,7 +31,7 @@ Les profils, préférences et autres données de l’application sont isolés pa
 | `VITE_SUPABASE_URL` | URL du projet Supabase |
 | `VITE_SUPABASE_ANON_KEY` | Clé publishable Supabase (ou clé anon legacy), publique par conception et protégée par RLS |
 
-Pour un développement local, les valeurs vont dans `.env.local` (ignoré par Git). Pour GitHub Pages, configurer ces mêmes noms comme **Actions secrets** dans **Settings → Secrets and variables → Actions**. Vite intègre ces valeurs publiques au bundle lors du build. Ne jamais placer de clé `service_role` dans ces variables, dans GitHub, ou dans le navigateur.
+Pour un développement local, les valeurs vont dans `.env.local` (ignoré par Git). Le workflow GitHub Pages utilise par défaut l’URL et la clé publishable de ce projet, et permet de les remplacer par les Actions secrets portant les mêmes noms. Il vérifie que les deux valeurs sont présentes dans le bundle avant de le déployer. Vite intègre ces valeurs publiques au bundle, où elles sont visibles par conception. Ne jamais placer de clé `service_role` dans ces variables, dans GitHub, ou dans le navigateur.
 
 ## Déploiement GitHub Pages
 
