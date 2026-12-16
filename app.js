@@ -113,7 +113,7 @@ $("#login-form").addEventListener("submit", async (event) => {
       ? "Adresse e-mail ou mot de passe incorrect."
       : /email not confirmed/i.test(message)
         ? "Cette adresse e-mail n’a pas encore été confirmée. Contactez l’administrateur."
-        : /fetch|network|failed to|timeout/i.test(message)
+        : /fetch|network|failed to|timeout|abort|signal is aborted/i.test(message)
           ? "Connexion au service impossible. Vérifiez votre réseau puis réessayez."
           : message;
     error.hidden = false;
