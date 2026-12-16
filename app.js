@@ -122,6 +122,7 @@ $("#login-form").addEventListener("submit", async (event) => {
     button.innerHTML = 'Se connecter <span>→</span>';
   }
 });
+window.loginHandlerReady = true;
 
 $("#sign-out").addEventListener("click", async () => {
   const button = $("#sign-out");
