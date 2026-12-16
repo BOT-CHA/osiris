@@ -1,4 +1,5 @@
 __pycache__/
-data/reservations.sqlite3
-data/reservations.sqlite3-shm
-data/reservations.sqlite3-wal
+node_modules/
+dist/
+.env*
+!.env.example
