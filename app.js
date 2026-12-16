@@ -1,28 +1,28 @@
 import { getSessionProfile, onAuthStateChange, signIn, signOut } from "./src/auth.js";
 import { deleteReservation, listReservations, saveReservation } from "./src/data.js";
+import { attachClients, saveClients } from "./clients.js";
 
-const tables = [
-  { id: "T01", seats: 8, zone: "Espace VIP", x: 21, y: 29 },
-  { id: "T02", seats: 6, zone: "Espace VIP", x: 39, y: 24 },
-  { id: "T03", seats: 8, zone: "Espace VIP", x: 61, y: 24 },
-  { id: "T04", seats: 10, zone: "Espace VIP", x: 80, y: 29 },
-  { id: "T05", seats: 6, zone: "Salle principale", x: 20, y: 51 },
-  { id: "T06", seats: 8, zone: "Salle principale", x: 38, y: 43 },
-  { id: "T07", seats: 8, zone: "Salle principale", x: 62, y: 43 },
-  { id: "T08", seats: 6, zone: "Salle principale", x: 80, y: 51 },
-  { id: "T09", seats: 6, zone: "Salle principale", x: 27, y: 74 },
-  { id: "T10", seats: 8, zone: "Salle principale", x: 45, y: 76 },
-  { id: "T11", seats: 8, zone: "Salle principale", x: 66, y: 76 },
-  { id: "T12", seats: 10, zone: "Salle principale", x: 83, y: 73 }
-];
-const bottles = [
-  { name: "Grey Goose", category: "Vodka", price: 220 },
-  { name: "Belvedere", category: "Vodka", price: 250 },
-  { name: "Don Julio 1942", category: "Tequila", price: 390 },
-  { name: "Dom Pérignon", category: "Champagne", price: 480 },
-  { name: "Armand de Brignac", category: "Champagne", price: 650 },
-  { name: "Cristal", category: "Champagne", price: 720 }
-];
+const zones = {
+  ultra: { name: "Ultra", price: "150 €", min: 15, max: 17, color: "#d32f2f", p: [[228,317],[202,339],[255,339],[228,364]] },
+  royal: { name: "Royal", price: "100–110 €", min: 15, max: 17, color: "#7b1fc4", p: [[313,482],[313,505],[313,528]] },
+  mini: { name: "Mini Royal", price: "100–110 €", min: 10, max: 12, color: "#f5e000", p: [[311,311]] },
+  piste: { name: "Piste / Estrade", price: "100–110 €", min: 12, max: 14, color: "#2f5bd8", p: [[394,327],[394,353],[394,380],[425,465],[406,483],[388,501]] },
+  vip: { name: "VIP", price: "70 €", min: 10, max: 12, color: "#000000", p: [[132,295],[132,337],[132,378],[132,421]] },
+  rotonde: { name: "Rotonde", price: "60 €", min: 10, max: 12, color: "#6fbd45", p: [[158,489],[173,541],[224,556],[468,489],[457,543],[406,556]] },
+  carre: { name: "Carré", price: "40 €", min: null, max: 40, color: "#f0964a", p: [[351,160],[383,160],[331,189],[331,226],[279,606],[313,606],[348,606]] }
+};
+let tableNumber = 0;
+const tables = Object.values(zones).flatMap((z) => z.p.map(([x, y], i) => ({
+  id: `T${String(++tableNumber).padStart(2, "0")}`,
+  label: z.p.length > 1 ? `${z.name} ${i + 1}` : z.name,
+  short: String(i + 1), zone: z, seats: z.max,
+  x: (x - 90) / 4.4, y: (y - 20) / 6.05
+})));
+const walls = "M412 31H465C500 33 519 55 520 90V310H499V448L486 463C500 530 470 572 430 572C410 570 400 560 395 560L371 590V618H258V580L240 560C200 585 145 565 140 510C139 490 145 475 158 463L143 449H101V270H311V141H412V31M412 141V175H453M492 175H520M282 293V340C280 370 260 392 234 396M282 330H338V296M371 311H417V393H371ZM198 433L213 418L284 488L269 503ZM284 535V464H344V535M344 492L360 506L429 436L413 419";
+
+// Carte bouteilles (prix en €, service inclus)
+const menu = `Grey Goose 70cl:280|Grey Goose 175cl:550|Grey Goose 300cl:1100|Ciroc Red Berry / Mango:300|Grey Goose Altius 70cl:600|Grey Goose Altius 175cl:1200|Patron Silver:350|Patron Reposado:450|Don Julio 1942 70cl:1100|Don Julio 1942 150cl:2400|Clase Azul Reposado 70cl:1100|Clase Azul Reposado 150cl:2200|Bacardi Blanco:250|Bacardi Anejo Cuatro:280|Bacardi Gran Reserva 8 años:300|Johnnie Walker Black Label:250|Jack Daniel’s:280|Chivas Regal 12 ans:300|Bombay Sapphire:250|Hendrick’s:300|Get 27:200|Moët & Chandon Brut 75cl:250|Moët & Chandon Brut 150cl:500|Laurent-Perrier Brut Casher:280|Veuve Clicquot:280|Perrier-Jouët Blanc de Blancs:380|Dom Pérignon 75cl:600|Dom Pérignon 150cl:1400|Dom Pérignon 300cl:7500|Dom Pérignon 600cl:28000|Armand de Brignac Gold 75cl:650|Armand de Brignac Gold 150cl:1300|Armand de Brignac Gold 300cl:5000|Veuve Clicquot Rosé:300|Armand de Brignac Rosé 75cl:1000|Armand de Brignac Rosé 150cl:2200|Armand de Brignac Rosé 300cl:12000|Dom Pérignon Rosé 75cl:1200|Dom Pérignon Rosé 150cl:2400|Pack 3 Moët & Chandon:700|Pack 4 Moët & Chandon:900|Pack 2 Dom Pérignon + magnum Grey Goose:1600|Pack magnum Armand de Brignac + magnum Grey Goose:1700|Shots (4cl) x10:50|Pack Red Bull x4:20|Pack Ginger Beer x4:20`
+  .split("|").map((s) => { const [name, price] = s.split(":"); return { name, price: Number(price) }; }).sort((a, b) => b.price - a.price);
 
 const $ = (selector) => document.querySelector(selector);
 let reservations = [];
@@ -37,7 +37,7 @@ async function refreshReservations() {
   if (!currentUser || refreshInProgress) return;
   refreshInProgress = true;
   try {
-    reservations = await listReservations();
+    reservations = await attachClients(await listReservations());
     render();
     $("#app-error").hidden = true;
   } finally {
@@ -51,7 +51,6 @@ function showApp(profile) {
   $("#auth-gate").hidden = true;
   $("#profile-name").textContent = profile.displayName;
   $("#profile-role").textContent = profile.role === "admin" ? "Administrateur" : "RP";
-  $("#team-count").textContent = String(profile.memberCount).padStart(2, "0");
   $("#venue-dot").setAttribute("title", "Espace Supabase connecté");
   $("#venue-dot").classList.add("connected");
   const initials = profile.displayName.split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
@@ -224,12 +223,20 @@ function renderDates() {
 
 function renderFloorplan() {
   const booked = new Map(currentReservations().map((item) => [item.tableId, item]));
-  $("#floorplan").innerHTML = tables.map((table) => {
-    const reservation = booked.get(table.id);
-    const selected = selectedTable?.id === table.id;
-    return `<button class="table-marker${reservation ? " booked" : ""}${selected ? " selected" : ""}" style="left:${table.x}%;top:${table.y}%" data-table="${table.id}" aria-label="Table ${table.id.slice(1)}, ${reservation ? `réservée par ${escapeHtml(reservation.client)}` : "disponible"}, ${table.seats} places" title="${reservation ? escapeHtml(reservation.client) : "Disponible"}">${table.id}<small>${table.seats} pl.</small></button>`;
+  $("#floorplan").innerHTML = `<svg viewBox="90 20 440 605" aria-hidden="true"><path d="${walls}"/></svg>` + tables.map((t) => {
+    const r = booked.get(t.id);
+    const label = `${t.label}, ${r ? "réservée" : "disponible"}`;
+    return `<button class="table-marker${r ? " booked" : ""}${selectedTable?.id === t.id ? " selected" : ""}" style="left:${t.x}%;top:${t.y}%;--zone:${t.zone.color}" data-table="${t.id}" aria-label="${label}" title="${label}">${r ? "✓" : t.short}</button>`;
   }).join("");
-  $("#floorplan").querySelectorAll(".table-marker").forEach((button) => button.addEventListener("click", () => selectTable(button.dataset.table)));
+  $("#floorplan").querySelectorAll(".table-marker").forEach((b) => b.addEventListener("click", () => selectTable(b.dataset.table)));
+  $("#zone-legend").innerHTML = Object.values(zones).map((z) => `<span><i style="background:${z.color}"></i>${z.name} · ${z.price}${z.min ? ` · ${z.min}–${z.max} pers.` : ""}</span>`).join("");
+}
+
+function renderTopRp() {
+  const scores = {};
+  currentReservations().forEach((r) => { scores[r.rp] = (scores[r.rp] || 0) + Number(r.guests); });
+  const ranking = Object.entries(scores).sort((x, y) => y[1] - x[1]);
+  $("#top-rp").innerHTML = ranking.length ? ranking.map(([name, n]) => `<li><span>${escapeHtml(name)}</span><b>${n} client${n > 1 ? "s" : ""}</b></li>`).join("") : "<li>Aucun client</li>";
 }
 
 function renderStats() {
@@ -240,6 +247,7 @@ function renderStats() {
   $("#nav-count").textContent = todayReservations.length;
   $("#guest-count").textContent = guests;
   $("#budget-total").textContent = euro(budget);
+  renderTopRp();
   $("#available-count").textContent = tables.length - todayReservations.length;
   $("#reserved-caption").textContent = todayReservations.length === 1 ? "Pour cette soirée" : "Pour cette soirée";
   $("#floorplan").setAttribute("aria-label", `Plan de la salle, ${tables.length - todayReservations.length} tables disponibles sur ${tables.length}`);
@@ -261,28 +269,36 @@ function selectTable(id) {
   $("#booking-form").hidden = false;
   $("#table-id").value = id;
   $("#editing-id").value = reservation?.id || "";
-  $("#selected-table-number").textContent = id;
-  $("#selected-table-name").textContent = `Table ${id.slice(1)}`;
-  $("#selected-table-capacity").textContent = `${selectedTable.seats} places · ${selectedTable.zone}`;
+  $("#selected-table-number").textContent = selectedTable.short;
+  $("#selected-table-name").textContent = selectedTable.label;
+  $("#selected-table-capacity").textContent = `${selectedTable.zone.min ? `${selectedTable.zone.min}–${selectedTable.zone.max} personnes · ` : ""}repère ${selectedTable.zone.price}`;
   $("#availability-pill").textContent = reservation ? "Réservée" : "Disponible";
   $("#availability-pill").classList.toggle("booked-pill", Boolean(reservation));
   $("#save-booking").innerHTML = reservation ? "Modifier la réservation <span>→</span>" : "Confirmer la table <span>→</span>";
   $("#cancel-booking").hidden = !reservation;
   $("#form-error").textContent = "";
-  if (reservation) {
-    $("#rp").value = reservation.rp;
-    $("#client").value = reservation.client;
-    $("#instagram").value = reservation.instagram || "";
-    $("#guests").value = reservation.guests;
-    $("#budget").value = reservation.budget;
-  } else {
-    $("#booking-form").reset();
-    $("#table-id").value = id;
-    $("#editing-id").value = "";
-    $("#guests").value = Math.min(4, selectedTable.seats);
-    $("#budget").value = 800;
-  }
+  $("#booking-form").reset();
+  $("#table-id").value = id;
+  $("#editing-id").value = reservation?.id || "";
+  $("#rp").value = reservation?.rp || "";
+  $("#client-rows").innerHTML = "";
+  (reservation?.clients || [{}]).forEach(addClientRow);
   updateBudget();
+}
+
+function addClientRow(client = {}) {
+  const row = document.createElement("div");
+  row.className = "client-row";
+  row.innerHTML = `<input class="c-insta" placeholder="Insta client" aria-label="Instagram du client" maxlength="40" value="${escapeHtml(client.instagram || "")}"><input class="c-budget" type="number" min="0" step="any" placeholder="Budget €" aria-label="Budget du client" value="${escapeHtml(client.budget ?? "")}"><button type="button" aria-label="Retirer ce client">×</button>`;
+  row.querySelector("button").addEventListener("click", () => { row.remove(); updateBudget(); });
+  $("#client-rows").append(row);
+}
+
+function readClients() {
+  return [...document.querySelectorAll(".client-row")].map((row) => ({
+    instagram: row.querySelector(".c-insta").value.trim().replace(/^@/, ""),
+    budget: row.querySelector(".c-budget").value === "" ? null : Number(row.querySelector(".c-budget").value)
+  })).filter((c) => c.instagram || c.budget !== null);
 }
 
 function showPanel() {
@@ -301,16 +317,36 @@ function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
 }
 
+function suggestions(total) {
+  const build = (first) => {
+    const items = [first];
+    let rest = total - first.price;
+    while (items.length < 8) {
+      const next = menu.find((b) => b.price <= rest && b.price >= 200);
+      if (!next) break;
+      items.push(next);
+      rest -= next.price;
+    }
+    return { items, rest };
+  };
+  const seen = new Set();
+  return menu.filter((b) => b.price <= total && b.price >= 200).map(build)
+    .sort((x, y) => x.rest - y.rest || x.items.length - y.items.length)
+    .filter(({ items }) => !seen.has(items[0].name.split(" ")[0]) && seen.add(items[0].name.split(" ")[0]))
+    .slice(0, 3);
+}
+
 function updateBudget() {
-  const guests = Math.max(0, Number($("#guests").value) || 0);
-  const budget = Math.max(0, Number($("#budget").value) || 0);
-  const perPerson = guests ? budget / guests : 0;
-  $("#budget-per-person").textContent = `${euro(perPerson)} / pers.`;
-  const remaining = selectedTable ? selectedTable.seats - guests : 0;
-  $("#seats-message").textContent = remaining >= 0 ? `${remaining} place${remaining === 1 ? "" : "s"} restante${remaining === 1 ? "" : "s"} sur cette table` : `Capacité dépassée de ${Math.abs(remaining)} place${remaining < -1 ? "s" : ""}`;
-  $("#seats-message").classList.toggle("warning", remaining < 0);
-  const options = bottles.filter((bottle) => bottle.price <= budget).sort((a, b) => b.price - a.price).slice(0, 3);
-  $("#bottle-list").innerHTML = options.length ? options.map((bottle) => `<div class="bottle-option"><span>${bottle.name}<em>${bottle.category}</em></span><strong>${euro(bottle.price)}</strong></div>`).join("") : `<div class="no-bottles">Budget trop bas pour les bouteilles de la carte.</div>`;
+  const clients = readClients();
+  const total = clients.reduce((sum, c) => sum + (c.budget || 0), 0);
+  $("#group-count").textContent = `${clients.length} client${clients.length > 1 ? "s" : ""} · total table`;
+  $("#group-total").textContent = euro(total);
+  $("#group-list").innerHTML = clients.map((c) => `<li><span>@${escapeHtml(c.instagram || "?")}</span><b>${euro(c.budget || 0)}</b></li>`).join("");
+  const max = selectedTable?.seats ?? 0;
+  $("#seats-message").textContent = clients.length > max ? `Capacité conseillée dépassée (${max})` : `${max - clients.length} place(s) restante(s)`;
+  $("#seats-message").classList.toggle("warning", clients.length > max);
+  const options = suggestions(total);
+  $("#bottle-list").innerHTML = options.length ? options.map(({ items, rest }) => `<div class="bottle-option"><span>${items.map((b) => b.name).join(" + ")}<em>reste ${euro(rest)}</em></span><strong>${euro(total - rest)}</strong></div>`).join("") : `<div class="no-bottles">Il faut au moins 200 € pour une bouteille.</div>`;
 }
 
 $("#booking-form").addEventListener("submit", async (event) => {
@@ -318,19 +354,12 @@ $("#booking-form").addEventListener("submit", async (event) => {
   const id = $("#table-id").value;
   const editingId = $("#editing-id").value;
   const table = tables.find((item) => item.id === id);
-  const guests = Number($("#guests").value);
-  const budget = Number($("#budget").value);
+  const clients = readClients();
+  const guests = clients.length;
+  const budget = clients.reduce((sum, c) => sum + (c.budget || 0), 0);
   const error = $("#form-error");
-  if (!$("#rp").value || !$("#client").value.trim()) {
-    error.textContent = "Renseignez le RP et le nom du client pour continuer.";
-    return;
-  }
-  if (!Number.isInteger(guests) || guests < 1 || guests > table.seats) {
-    error.textContent = `Le nombre de clients doit être compris entre 1 et ${table.seats}.`;
-    return;
-  }
-  if (!Number.isFinite(budget) || budget < 0) {
-    error.textContent = "Le budget doit être un montant positif.";
+  if (!$("#rp").value || !guests || clients.some((c) => !c.instagram || !(c.budget >= 0) || c.budget === null)) {
+    error.textContent = "Choisissez un RP, puis renseignez l’Insta et le budget de chaque client.";
     return;
   }
   const collision = reservations.find((item) => item.date === dateKey(selectedDate) && item.tableId === id && item.id !== editingId);
@@ -344,8 +373,8 @@ $("#booking-form").addEventListener("submit", async (event) => {
     date: dateKey(selectedDate),
     tableId: id,
     rp: $("#rp").value,
-    client: $("#client").value.trim(),
-    instagram: $("#instagram").value.trim().replace(/^@/, ""),
+    client: `Groupe ${clients[0].instagram}`.slice(0, 70),
+    instagram: clients[0].instagram,
     guests,
     budget
   };
@@ -353,7 +382,9 @@ $("#booking-form").addEventListener("submit", async (event) => {
   saveButton.disabled = true;
   try {
     const saved = await saveReservation(reservation, currentUser.id);
-    const persistedReservation = { ...reservation, id: saved.id };
+    $("#editing-id").value = saved.id;
+    await saveClients(saved.id, clients);
+    const persistedReservation = { ...reservation, id: saved.id, clients };
     reservations = editingId
       ? reservations.map((item) => item.id === editingId ? persistedReservation : item)
       : [...reservations, persistedReservation];
@@ -389,8 +420,8 @@ $("#cancel-booking").addEventListener("click", async () => {
   }
 });
 
-$("#guests").addEventListener("input", updateBudget);
-$("#budget").addEventListener("input", updateBudget);
+$("#client-rows").addEventListener("input", updateBudget);
+$("#add-client").addEventListener("click", () => { addClientRow(); updateBudget(); });
 $("#new-booking").addEventListener("click", () => {
   const available = tables.find((table) => !currentReservations().some((item) => item.tableId === table.id));
   if (available) selectTable(available.id);

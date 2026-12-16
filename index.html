@@ -6,6 +6,8 @@
     <meta name="theme-color" content="#101311">
     <title>Maison Noire — Réservations</title>
     <link rel="icon" href="data:,">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
     <link rel="stylesheet" href="styles.css">
   </head>
   <body>
@@ -40,7 +42,7 @@
         <nav class="main-nav" aria-label="Navigation principale">
           <a class="nav-link active" href="#reservations"><span class="nav-icon">▦</span> Réservations <span class="nav-count" id="nav-count">0</span></a>
           <a class="nav-link" href="#plan"><span class="nav-icon">⌗</span> Plan de salle</a>
-          <a class="nav-link" href="#equipe"><span class="nav-icon">♧</span> Équipe RP</a>
+          <a class="nav-link" href="#top-rp"><span class="nav-icon">♧</span> Top RP</a>
         </nav>
         <div class="sidebar-bottom">
           <div class="venue-card">
@@ -81,20 +83,19 @@
           <article class="overview-card">
             <div class="card-icon gold-icon">▦</div>
             <div class="overview-label">TABLES RÉSERVÉES</div>
-            <div class="overview-value"><span id="reserved-count">0</span><small> / 12</small></div>
+            <div class="overview-value"><span id="reserved-count">0</span></div>
             <div class="overview-foot"><span class="status-dot gold"></span><span id="reserved-caption">Pour cette soirée</span></div>
           </article>
           <article class="overview-card">
             <div class="card-icon green-icon">♙</div>
             <div class="overview-label">CLIENTS ATTENDUS</div>
             <div class="overview-value" id="guest-count">0</div>
-            <div class="overview-foot"><span class="status-dot green"></span>Capacité : 96 personnes</div>
+            
           </article>
           <article class="overview-card">
             <div class="card-icon blue-icon">♧</div>
-            <div class="overview-label">ÉQUIPE RP</div>
-            <div class="overview-value"><span id="team-count">00</span><small> / 05</small></div>
-            <div class="overview-foot"><span class="status-dot green"></span>Comptes autorisés</div>
+            <div class="overview-label">TOP RP</div>
+            <ol id="top-rp" class="top-rp"></ol>
           </article>
           <article class="overview-card">
             <div class="card-icon purple-icon">↗</div>
@@ -120,15 +121,9 @@
               <div><h3>Plan de la boîte</h3><span class="plan-caption">Disposition des tables · Salle principale</span></div>
               <div class="plan-legend"><span><i class="legend-free"></i>Disponible</span><span><i class="legend-booked"></i>Réservée</span><span><i class="legend-selected"></i>Sélectionnée</span></div>
             </div>
-            <div class="floorplan-wrap">
-              <div class="floorplan" id="floorplan" aria-label="Plan interactif des tables"></div>
-              <div class="floor-label label-dj">DJ BOOTH</div>
-              <div class="floor-label label-bar">BAR</div>
-              <div class="floor-label label-dance">PISTE DE DANSE</div>
-              <div class="floor-label label-vip">ESPACE VIP</div>
-              <div class="floor-door">ENTRÉE</div>
-            </div>
-            <div class="floor-footer"><span><b id="available-count">12</b> tables disponibles</span><span>Capacité totale <b>96 personnes</b></span></div>
+            <div class="floorplan-wrap"><div class="floorplan" id="floorplan" aria-label="Plan interactif des tables"></div></div>
+            <div class="zone-legend" id="zone-legend"></div>
+            <div class="floor-footer"><span><b id="available-count">12</b> tables disponibles</span></div>
           </div>
 
           <aside class="booking-panel" id="booking-panel">
@@ -155,26 +150,18 @@
               <div class="input-wrap select-wrap"><span class="field-icon">♙</span>
                 <select id="rp" required>
                   <option value="">Sélectionner un RP</option>
-                  <option>Alex Martin</option><option>Sarah Lenoir</option><option>Hugo Bernard</option>
-                  <option>Inès Laurent</option><option>Maxime Petit</option><option>Lina Moreau</option>
+                  <option>Sacha</option><option>Hector</option><option>Malo</option><option>Quentin</option><option>Arthur</option>
                 </select>
               </div>
 
-              <label for="client">Nom du client / groupe</label>
-              <div class="input-wrap"><span class="field-icon">♧</span><input id="client" type="text" placeholder="Ex. Camille Dupont" required maxlength="70"></div>
-
-              <label for="instagram">Instagram du client</label>
-              <div class="input-wrap"><span class="field-icon instagram-icon">@</span><input id="instagram" type="text" placeholder="@nomduclient" maxlength="40"></div>
-
-              <div class="form-row">
-                <div><label for="guests">Nombre de clients</label><div class="input-wrap"><span class="field-icon">♙</span><input id="guests" type="number" min="1" value="4" required></div></div>
-                <div><label for="budget">Budget total (€)</label><div class="input-wrap"><span class="field-icon">€</span><input id="budget" type="number" min="0" step="50" value="800" required></div></div>
-              </div>
-              <div class="budget-summary"><span>Budget par personne</span><strong id="budget-per-person">200 € / pers.</strong></div>
+              <div class="group-title">Clients du groupe</div>
+              <div id="client-rows"></div>
+              <button type="button" class="button button-quiet" id="add-client">＋ Ajouter un client</button>
+              <div class="budget-summary"><span id="group-count"></span><strong id="group-total"></strong></div>
+              <ul class="group-list" id="group-list"></ul>
               <div class="seats-message" id="seats-message"></div>
-
               <div class="bottle-section">
-                <div class="bottle-heading"><span>Suggestions bouteilles</span><span class="bottle-tag">SELON LE BUDGET</span></div>
+                <div class="bottle-heading"><span>Propositions selon le total</span></div>
                 <div class="bottle-list" id="bottle-list"></div>
               </div>
               <p class="form-error" id="form-error" role="alert"></p>
