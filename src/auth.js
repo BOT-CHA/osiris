@@ -1,5 +1,15 @@
 import { supabase, supabaseConfigError, throwIfError, workspaceId } from "./supabase.js";
 
+function withTimeout(promise, milliseconds, message) {
+  let timeout;
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => {
+      timeout = window.setTimeout(() => reject(new Error(message)), milliseconds);
+    })
+  ]).finally(() => window.clearTimeout(timeout));
+}
+
 export function requireSupabase() {
   if (supabaseConfigError) throw new Error(supabaseConfigError);
   return supabase;
@@ -11,11 +21,15 @@ export async function getCurrentProfile(user) {
     { data: profile, error: profileError },
     { data: membership, error: membershipError },
     { count: memberCount, error: memberCountError }
-  ] = await Promise.all([
-    client.from("profiles").select("id, username, display_name, avatar_url").eq("id", user.id).maybeSingle(),
-    client.from("workspace_members").select("role").eq("workspace_id", workspaceId).eq("user_id", user.id).maybeSingle(),
-    client.from("workspace_members").select("user_id", { count: "exact", head: true }).eq("workspace_id", workspaceId)
-  ]);
+  ] = await withTimeout(
+    Promise.all([
+      client.from("profiles").select("id, username, display_name, avatar_url").eq("id", user.id).maybeSingle(),
+      client.from("workspace_members").select("role").eq("workspace_id", workspaceId).eq("user_id", user.id).maybeSingle(),
+      client.from("workspace_members").select("user_id", { count: "exact", head: true }).eq("workspace_id", workspaceId)
+    ]),
+    12000,
+    "Le chargement du profil prend trop de temps. Vérifiez votre connexion."
+  );
   throwIfError(profileError);
   throwIfError(membershipError);
   throwIfError(memberCountError);
@@ -36,7 +50,11 @@ export async function getCurrentProfile(user) {
 
 export async function signIn(email, password) {
   const client = requireSupabase();
-  const { data, error } = await client.auth.signInWithPassword({ email: email.trim(), password });
+  const { data, error } = await withTimeout(
+    client.auth.signInWithPassword({ email: email.trim(), password }),
+    12000,
+    "La connexion prend trop de temps. Vérifiez votre réseau puis réessayez."
+  );
   throwIfError(error);
   if (!data.user) throw new Error("La connexion n’a pas renvoyé de compte utilisateur.");
   try {
@@ -56,7 +74,11 @@ export async function signOut() {
 
 export async function getSessionProfile() {
   const client = requireSupabase();
-  const { data, error } = await client.auth.getSession();
+  const { data, error } = await withTimeout(
+    client.auth.getSession(),
+    8000,
+    "La vérification de session prend trop de temps. Connectez-vous à nouveau."
+  );
   throwIfError(error);
   if (!data.session?.user) return null;
   return getCurrentProfile(data.session.user);
