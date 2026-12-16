@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101311">
+    <title>Maison Noire — Réservations</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="#" aria-label="Maison Noire accueil">
+          <span class="brand-mark">M<span>N</span></span>
+          <span class="brand-name">MAISON NOIRE<small>PARIS · RÉSERVATIONS</small></span>
+        </a>
+        <div class="side-label">ESPACE ÉQUIPE</div>
+        <nav class="main-nav" aria-label="Navigation principale">
+          <a class="nav-link active" href="#reservations"><span class="nav-icon">▦</span> Réservations <span class="nav-count" id="nav-count">0</span></a>
+          <a class="nav-link" href="#plan"><span class="nav-icon">⌗</span> Plan de salle</a>
+          <a class="nav-link" href="#equipe"><span class="nav-icon">♧</span> Équipe RP</a>
+        </nav>
+        <div class="sidebar-bottom">
+          <div class="venue-card">
+            <span class="venue-dot"></span>
+            <div><strong>Maison Noire</strong><small>Paris 8e · Ouvert ce soir</small></div>
+            <span class="venue-more">···</span>
+          </div>
+          <div class="profile">
+            <div class="avatar">AM</div>
+            <div><strong>Alex Martin</strong><small>Promoteur</small></div>
+            <span class="profile-more">⌄</span>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main-content" id="reservations">
+        <header class="topbar">
+          <div class="breadcrumb">ESPACE ÉQUIPE <span>/</span> <b>RÉSERVATIONS</b></div>
+          <div class="top-actions">
+            <span class="live-status"><i></i> Service actif</span>
+            <button class="icon-button" aria-label="Notifications">♧<span class="notification-dot"></span></button>
+            <div class="avatar small">AM</div>
+          </div>
+        </header>
+        <div class="app-error" id="app-error" role="alert" aria-live="polite">Connexion au serveur de réservations…</div>
+
+        <section class="page-heading">
+          <div>
+            <p class="eyebrow">VOTRE SALLE, EN UN COUP D’ŒIL</p>
+            <h1>Réservations <span class="heading-period">.</span></h1>
+            <p class="page-subtitle">Organisez vos tables et accueillez chaque client comme il se doit.</p>
+          </div>
+          <button class="button button-primary" id="new-booking"><span>＋</span> Nouvelle réservation</button>
+        </section>
+
+        <section class="overview-grid" aria-label="Résumé des réservations">
+          <article class="overview-card">
+            <div class="card-icon gold-icon">▦</div>
+            <div class="overview-label">TABLES RÉSERVÉES</div>
+            <div class="overview-value"><span id="reserved-count">0</span><small> / 12</small></div>
+            <div class="overview-foot"><span class="status-dot gold"></span><span id="reserved-caption">Pour cette soirée</span></div>
+          </article>
+          <article class="overview-card">
+            <div class="card-icon green-icon">♙</div>
+            <div class="overview-label">CLIENTS ATTENDUS</div>
+            <div class="overview-value" id="guest-count">0</div>
+            <div class="overview-foot"><span class="status-dot green"></span>Capacité : 96 personnes</div>
+          </article>
+          <article class="overview-card">
+            <div class="card-icon blue-icon">♧</div>
+            <div class="overview-label">ÉQUIPE RP</div>
+            <div class="overview-value">06<small> <span class="team-online">en ligne</span></small></div>
+            <div class="overview-foot"><span class="status-dot green"></span>Votre équipe est prête</div>
+          </article>
+          <article class="overview-card">
+            <div class="card-icon purple-icon">↗</div>
+            <div class="overview-label">BUDGET CONFIRMÉ</div>
+            <div class="overview-value" id="budget-total">0 €</div>
+            <div class="overview-foot">Budget cumulé de la soirée</div>
+          </article>
+        </section>
+
+        <section class="workspace">
+          <div class="workspace-main">
+            <div class="section-heading">
+              <div><h2>Planning de la salle</h2><p>Choisissez une date puis une table sur le plan.</p></div>
+              <button class="text-button" id="today-button">Aujourd’hui <span>↗</span></button>
+            </div>
+            <div class="date-strip-wrap">
+              <button class="date-arrow" id="date-prev" aria-label="Dates précédentes">‹</button>
+              <div class="date-strip" id="date-strip" role="tablist" aria-label="Dates de réservation"></div>
+              <button class="date-arrow" id="date-next" aria-label="Dates suivantes">›</button>
+            </div>
+
+            <div class="floor-heading" id="plan">
+              <div><h3>Plan de la boîte</h3><span class="plan-caption">Disposition des tables · Salle principale</span></div>
+              <div class="plan-legend"><span><i class="legend-free"></i>Disponible</span><span><i class="legend-booked"></i>Réservée</span><span><i class="legend-selected"></i>Sélectionnée</span></div>
+            </div>
+            <div class="floorplan-wrap">
+              <div class="floorplan" id="floorplan" aria-label="Plan interactif des tables"></div>
+              <div class="floor-label label-dj">DJ BOOTH</div>
+              <div class="floor-label label-bar">BAR</div>
+              <div class="floor-label label-dance">PISTE DE DANSE</div>
+              <div class="floor-label label-vip">ESPACE VIP</div>
+              <div class="floor-door">ENTRÉE</div>
+            </div>
+            <div class="floor-footer"><span><b id="available-count">12</b> tables disponibles</span><span>Capacité totale <b>96 personnes</b></span></div>
+          </div>
+
+          <aside class="booking-panel" id="booking-panel">
+            <div class="panel-top">
+              <div><p class="eyebrow" id="service-heading">VENDREDI · 23H — 05H</p><h2>Choisir une table</h2></div>
+              <button class="close-panel" id="close-panel" aria-label="Fermer">×</button>
+            </div>
+            <div class="panel-empty" id="panel-empty">
+              <div class="empty-illustration"><span>✦</span><div class="empty-table">T</div></div>
+              <h3>À vous de jouer</h3>
+              <p>Sélectionnez une table sur le plan pour consulter ses détails ou créer une réservation.</p>
+              <div class="quick-tip"><span>✧</span> Les vendredis et samedis, uniquement.</div>
+            </div>
+            <form id="booking-form" class="booking-form" hidden>
+              <div class="selected-table">
+                <div class="table-number" id="selected-table-number">T01</div>
+                <div><strong id="selected-table-name">Table 01</strong><small id="selected-table-capacity">8 places · Espace VIP</small></div>
+                <span class="availability-pill" id="availability-pill">Disponible</span>
+              </div>
+              <input type="hidden" id="table-id">
+              <input type="hidden" id="editing-id">
+
+              <label for="rp">Responsable RP</label>
+              <div class="input-wrap select-wrap"><span class="field-icon">♙</span>
+                <select id="rp" required>
+                  <option value="">Sélectionner un RP</option>
+                  <option>Alex Martin</option><option>Sarah Lenoir</option><option>Hugo Bernard</option>
+                  <option>Inès Laurent</option><option>Maxime Petit</option><option>Lina Moreau</option>
+                </select>
+              </div>
+
+              <label for="client">Nom du client / groupe</label>
+              <div class="input-wrap"><span class="field-icon">♧</span><input id="client" type="text" placeholder="Ex. Camille Dupont" required maxlength="70"></div>
+
+              <label for="instagram">Instagram du client</label>
+              <div class="input-wrap"><span class="field-icon instagram-icon">@</span><input id="instagram" type="text" placeholder="@nomduclient" maxlength="40"></div>
+
+              <div class="form-row">
+                <div><label for="guests">Nombre de clients</label><div class="input-wrap"><span class="field-icon">♙</span><input id="guests" type="number" min="1" value="4" required></div></div>
+                <div><label for="budget">Budget total (€)</label><div class="input-wrap"><span class="field-icon">€</span><input id="budget" type="number" min="0" step="50" value="800" required></div></div>
+              </div>
+              <div class="budget-summary"><span>Budget par personne</span><strong id="budget-per-person">200 € / pers.</strong></div>
+              <div class="seats-message" id="seats-message"></div>
+
+              <div class="bottle-section">
+                <div class="bottle-heading"><span>Suggestions bouteilles</span><span class="bottle-tag">SELON LE BUDGET</span></div>
+                <div class="bottle-list" id="bottle-list"></div>
+              </div>
+              <p class="form-error" id="form-error" role="alert"></p>
+              <div class="form-actions">
+                <button class="button button-quiet" type="button" id="cancel-booking" hidden>Annuler la réservation</button>
+                <button class="button button-primary save-button" type="submit" id="save-booking">Confirmer la table <span>→</span></button>
+              </div>
+              <p class="form-note">La réservation sera visible par toute l’équipe RP.</p>
+            </form>
+          </aside>
+        </section>
+        <footer class="page-footer"><span>MAISON NOIRE · PARIS</span><span>Réservations disponibles le vendredi & samedi</span><span>v1.0</span></footer>
+      </main>
+    </div>
+    <script src="app.js"></script>
+  </body>
+</html>
