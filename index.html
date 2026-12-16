@@ -9,7 +9,28 @@
     <link rel="stylesheet" href="styles.css">
   </head>
   <body>
-    <div class="app-shell">
+    <section class="auth-gate" id="auth-gate" aria-labelledby="auth-title">
+      <div class="auth-card">
+        <a class="brand auth-brand" href="#" aria-label="Maison Noire accueil">
+          <span class="brand-mark">M<span>N</span></span>
+          <span class="brand-name">MAISON NOIRE<small>PARIS · RÉSERVATIONS</small></span>
+        </a>
+        <div class="auth-loading" id="auth-loading" role="status">Vérification de votre session…</div>
+        <form class="auth-form" id="login-form" hidden>
+          <p class="eyebrow">ESPACE ÉQUIPE</p>
+          <h1 id="auth-title">Connexion<span class="heading-period">.</span></h1>
+          <p class="auth-description">Connectez-vous avec le compte fourni par l’administrateur.</p>
+          <label for="login-email">Adresse e-mail</label>
+          <input id="login-email" name="email" type="email" autocomplete="username" required maxlength="254">
+          <label for="login-password">Mot de passe</label>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+          <p class="auth-error" id="auth-error" role="alert" hidden></p>
+          <button class="button button-primary auth-submit" id="login-submit" type="submit">Se connecter <span>→</span></button>
+          <p class="form-note">Les inscriptions sont désactivées. Demandez un compte à l’administrateur.</p>
+        </form>
+      </div>
+    </section>
+    <div class="app-shell" id="app-shell" hidden>
       <aside class="sidebar">
         <a class="brand" href="#" aria-label="Maison Noire accueil">
           <span class="brand-mark">M<span>N</span></span>
@@ -23,13 +44,13 @@
         </nav>
         <div class="sidebar-bottom">
           <div class="venue-card">
-            <span class="venue-dot"></span>
+            <span class="venue-dot" id="venue-dot"></span>
             <div><strong>Maison Noire</strong><small>Paris 8e · Ouvert ce soir</small></div>
             <span class="venue-more">···</span>
           </div>
           <div class="profile">
-            <div class="avatar">AM</div>
-            <div><strong>Alex Martin</strong><small>Promoteur</small></div>
+            <div class="avatar" id="profile-avatar">MN</div>
+            <div><strong id="profile-name">Membre de l’équipe</strong><small id="profile-role">RP</small></div>
             <span class="profile-more">⌄</span>
           </div>
         </div>
@@ -41,10 +62,11 @@
           <div class="top-actions">
             <span class="live-status"><i></i> Service actif</span>
             <button class="icon-button" aria-label="Notifications">♧<span class="notification-dot"></span></button>
-            <div class="avatar small">AM</div>
+            <div class="avatar small" id="top-avatar">MN</div>
+            <button class="sign-out-button" id="sign-out">Déconnexion</button>
           </div>
         </header>
-        <div class="app-error" id="app-error" role="alert" aria-live="polite">Connexion au serveur de réservations…</div>
+        <div class="app-error" id="app-error" role="alert" aria-live="polite">Connexion à Supabase…</div>
 
         <section class="page-heading">
           <div>
@@ -71,8 +93,8 @@
           <article class="overview-card">
             <div class="card-icon blue-icon">♧</div>
             <div class="overview-label">ÉQUIPE RP</div>
-            <div class="overview-value">06<small> <span class="team-online">en ligne</span></small></div>
-            <div class="overview-foot"><span class="status-dot green"></span>Votre équipe est prête</div>
+            <div class="overview-value"><span id="team-count">00</span><small> / 05</small></div>
+            <div class="overview-foot"><span class="status-dot green"></span>Comptes autorisés</div>
           </article>
           <article class="overview-card">
             <div class="card-icon purple-icon">↗</div>
@@ -161,12 +183,13 @@
                 <button class="button button-primary save-button" type="submit" id="save-booking">Confirmer la table <span>→</span></button>
               </div>
               <p class="form-note">La réservation sera visible par toute l’équipe RP.</p>
+              <p class="save-status" id="save-status" role="status" hidden></p>
             </form>
           </aside>
         </section>
         <footer class="page-footer"><span>MAISON NOIRE · PARIS</span><span>Réservations disponibles le vendredi & samedi</span><span>v1.0</span></footer>
       </main>
     </div>
-    <script src="app.js"></script>
+    <script type="module" src="app.js"></script>
   </body>
 </html>

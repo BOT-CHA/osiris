@@ -1,3 +1,6 @@
+import { getSessionProfile, onAuthStateChange, signIn, signOut } from "./src/auth.js";
+import { deleteReservation, listReservations, saveReservation } from "./src/data.js";
+
 const tables = [
   { id: "T01", seats: 8, zone: "Espace VIP", x: 21, y: 29 },
   { id: "T02", seats: 6, zone: "Espace VIP", x: 39, y: 24 },
@@ -26,40 +29,127 @@ let reservations = [];
 let selectedDate = nextServiceDate();
 let dateOffset = 0;
 let selectedTable = null;
-
-async function apiRequest(path, options = {}) {
-  const response = await fetch(path, {
-    cache: "no-store",
-    ...options,
-    headers: {
-      ...(options.body ? { "Content-Type": "application/json" } : {}),
-      ...options.headers
-    }
-  });
-  let result = null;
-  if (response.status !== 204) {
-    try {
-      result = await response.json();
-    } catch {
-      throw new Error("Le serveur a renvoyé une réponse illisible.");
-    }
-  }
-  if (!response.ok) {
-    const error = new Error(result?.error || `Erreur serveur (${response.status}).`);
-    error.status = response.status;
-    throw error;
-  }
-  return result;
-}
+let currentUser = null;
+let refreshInProgress = false;
+let signingOut = false;
 
 async function refreshReservations() {
-  const result = await apiRequest("/api/reservations");
-  if (!Array.isArray(result?.reservations)) {
-    throw new Error("La réponse du serveur ne contient pas les réservations attendues.");
+  if (!currentUser || refreshInProgress) return;
+  refreshInProgress = true;
+  try {
+    reservations = await listReservations();
+    render();
+    $("#app-error").hidden = true;
+  } finally {
+    refreshInProgress = false;
   }
-  reservations = result.reservations;
-  render();
+}
+
+function showApp(profile) {
+  currentUser = profile;
+  $("#app-shell").hidden = false;
+  $("#auth-gate").hidden = true;
+  $("#profile-name").textContent = profile.displayName;
+  $("#profile-role").textContent = profile.role === "admin" ? "Administrateur" : "RP";
+  $("#team-count").textContent = String(profile.memberCount).padStart(2, "0");
+  $("#venue-dot").setAttribute("title", "Espace Supabase connecté");
+  $("#venue-dot").classList.add("connected");
+  const initials = profile.displayName.split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
+  $("#profile-avatar").textContent = initials || "MN";
+  $("#top-avatar").textContent = initials || "MN";
+  $("#auth-loading").hidden = true;
+  $("#login-form").hidden = true;
   $("#app-error").hidden = true;
+}
+
+function showLogin(errorMessage = "") {
+  currentUser = null;
+  $("#app-shell").hidden = true;
+  $("#auth-gate").hidden = false;
+  $("#auth-loading").hidden = true;
+  $("#login-form").hidden = false;
+  $("#auth-error").textContent = errorMessage;
+  $("#auth-error").hidden = !errorMessage;
+}
+
+async function initializeAuth() {
+  onAuthStateChange((event, session) => {
+    if (event === "SIGNED_OUT" || event === "USER_DELETED") {
+      currentUser = null;
+      reservations = [];
+      showLogin(signingOut ? "" : "Votre session a été fermée ou a expiré. Veuillez vous reconnecter.");
+    } else if (event === "TOKEN_REFRESHED" && !session) {
+      showLogin("Votre session a expiré. Veuillez vous reconnecter.");
+    }
+  });
+  try {
+    const profile = await getSessionProfile();
+    if (profile) {
+      showApp(profile);
+      await refreshReservations().catch((error) => showAppError(`Impossible de charger les réservations : ${error.message}`));
+    } else {
+      showLogin();
+    }
+  } catch (error) {
+    showLogin(error.message);
+  }
+}
+
+$("#login-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const button = $("#login-submit");
+  const error = $("#auth-error");
+  button.disabled = true;
+  button.textContent = "Connexion…";
+  error.hidden = true;
+  try {
+    const { profile } = await signIn($("#login-email").value, $("#login-password").value);
+    $("#login-password").value = "";
+    showApp(profile);
+    await refreshReservations().catch((loadError) => showAppError(`Connexion réussie, mais chargement des réservations impossible : ${loadError.message}`));
+  } catch (loginError) {
+    const message = loginError.message || "";
+    error.textContent = /invalid login credentials/i.test(message)
+      ? "Adresse e-mail ou mot de passe incorrect."
+      : /email not confirmed/i.test(message)
+        ? "Cette adresse e-mail n’a pas encore été confirmée. Contactez l’administrateur."
+        : /fetch|network|failed to|timeout/i.test(message)
+          ? "Connexion au service impossible. Vérifiez votre réseau puis réessayez."
+          : message;
+    error.hidden = false;
+  } finally {
+    button.disabled = false;
+    button.innerHTML = 'Se connecter <span>→</span>';
+  }
+});
+
+$("#sign-out").addEventListener("click", async () => {
+  const button = $("#sign-out");
+  button.disabled = true;
+  signingOut = true;
+  try {
+    await signOut();
+    showLogin();
+  } catch (error) {
+    showAppError(`Déconnexion impossible : ${error.message}`);
+  } finally {
+    signingOut = false;
+    button.disabled = false;
+  }
+});
+
+function showSaveStatus(message) {
+  const status = $("#save-status");
+  status.textContent = message;
+  status.hidden = !message;
+  if (message) window.setTimeout(() => { status.hidden = true; }, 4000);
+}
+
+function friendlyDatabaseError(error) {
+  if (error.code === "23505") return "Cette table est déjà réservée pour cette date par un membre de l’équipe.";
+  if (error.code === "42501") return "Votre compte n’a pas les droits nécessaires pour cette opération.";
+  if (error.code === "PGRST116") return "Cette réservation a été supprimée ou n’est plus accessible.";
+  return error.message || "Une erreur est survenue pendant l’enregistrement.";
 }
 
 function showAppError(message) {
@@ -249,6 +339,7 @@ $("#booking-form").addEventListener("submit", async (event) => {
     return;
   }
   const reservation = {
+    ...(editingId ? { id: editingId } : {}),
     date: dateKey(selectedDate),
     tableId: id,
     rp: $("#rp").value,
@@ -260,18 +351,20 @@ $("#booking-form").addEventListener("submit", async (event) => {
   const saveButton = $("#save-booking");
   saveButton.disabled = true;
   try {
-    await apiRequest(editingId ? `/api/reservations/${encodeURIComponent(editingId)}` : "/api/reservations", {
-      method: editingId ? "PUT" : "POST",
-      body: JSON.stringify(reservation)
-    });
-    await refreshReservations();
+    const saved = await saveReservation(reservation, currentUser.id);
+    const persistedReservation = { ...reservation, id: saved.id };
+    reservations = editingId
+      ? reservations.map((item) => item.id === editingId ? persistedReservation : item)
+      : [...reservations, persistedReservation];
+    render();
     selectTable(id);
+    showSaveStatus("Réservation enregistrée dans Supabase.");
+    await refreshReservations().catch((syncError) => showAppError(`Réservation enregistrée, mais actualisation impossible : ${syncError.message}`));
   } catch (saveError) {
-    error.textContent = saveError.message;
-    showAppError(`La réservation n’a pas pu être enregistrée sur le serveur : ${saveError.message}`);
-    if (saveError.status === 409) {
-      await refreshReservations().catch((refreshError) => showAppError(`Impossible de synchroniser les réservations : ${refreshError.message}`));
-    }
+    const message = friendlyDatabaseError(saveError);
+    error.textContent = message;
+    showAppError(`La réservation n’a pas pu être enregistrée : ${message}`);
+    await refreshReservations().catch((refreshError) => showAppError(`Impossible de synchroniser les réservations : ${refreshError.message}`));
   } finally {
     saveButton.disabled = false;
   }
@@ -283,12 +376,13 @@ $("#cancel-booking").addEventListener("click", async () => {
   const cancelButton = $("#cancel-booking");
   cancelButton.disabled = true;
   try {
-    await apiRequest(`/api/reservations/${encodeURIComponent(id)}`, { method: "DELETE" });
+    await deleteReservation(id);
     selectedTable = null;
     await refreshReservations();
     resetPanel();
+    showSaveStatus("Réservation supprimée de Supabase.");
   } catch (deleteError) {
-    showAppError(`La réservation n’a pas pu être supprimée sur le serveur : ${deleteError.message}`);
+    showAppError(`La réservation n’a pas pu être supprimée : ${friendlyDatabaseError(deleteError)}`);
   } finally {
     cancelButton.disabled = false;
   }
@@ -319,7 +413,7 @@ $("#today-button").addEventListener("click", () => {
 $("#close-panel").addEventListener("click", resetPanel);
 
 render();
-refreshReservations().catch((error) => showAppError(`Impossible de charger les réservations : ${error.message}`));
+initializeAuth().catch((error) => showLogin(error.message));
 window.setInterval(() => {
-  refreshReservations().catch((error) => showAppError(`Synchronisation impossible : ${error.message}`));
+  if (currentUser) refreshReservations().catch((error) => showAppError(`Synchronisation impossible : ${error.message}`));
 }, 15000);
