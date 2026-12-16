@@ -4,8 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#101311">
-    <title>Maison Noire — Réservations</title>
-    <link rel="icon" href="data:,">
+    <title>Osiris — Réservations</title>
+    <link rel="icon" type="image/png" href="logo-osiris.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
     <link rel="stylesheet" href="styles.css">
@@ -13,9 +13,9 @@
   <body>
     <section class="auth-gate" id="auth-gate" aria-labelledby="auth-title">
       <div class="auth-card">
-        <a class="brand auth-brand" href="#" aria-label="Maison Noire accueil">
-          <span class="brand-mark">M<span>N</span></span>
-          <span class="brand-name">MAISON NOIRE<small>PARIS · RÉSERVATIONS</small></span>
+        <a class="brand auth-brand" href="#" aria-label="Osiris accueil">
+          <img class="brand-logo" src="logo-osiris.png" alt="">
+          <span class="brand-name">OSIRIS<small>PARIS · RÉSERVATIONS</small></span>
         </a>
         <div class="auth-loading" id="auth-loading" role="status" hidden>Vérification de votre session…</div>
         <form class="auth-form" id="login-form" method="post">
@@ -34,9 +34,9 @@
     </section>
     <div class="app-shell" id="app-shell" hidden>
       <aside class="sidebar">
-        <a class="brand" href="#" aria-label="Maison Noire accueil">
-          <span class="brand-mark">M<span>N</span></span>
-          <span class="brand-name">MAISON NOIRE<small>PARIS · RÉSERVATIONS</small></span>
+        <a class="brand" href="#" aria-label="Osiris accueil">
+          <img class="brand-logo" src="logo-osiris.png" alt="">
+          <span class="brand-name">OSIRIS<small>PARIS · RÉSERVATIONS</small></span>
         </a>
         <div class="side-label">ESPACE ÉQUIPE</div>
         <nav class="main-nav" aria-label="Navigation principale">
@@ -47,11 +47,11 @@
         <div class="sidebar-bottom">
           <div class="venue-card">
             <span class="venue-dot" id="venue-dot"></span>
-            <div><strong>Maison Noire</strong><small>Paris 8e · Ouvert ce soir</small></div>
+            <div><strong>Osiris</strong><small>Paris 8e · Ouvert ce soir</small></div>
             <span class="venue-more">···</span>
           </div>
           <div class="profile">
-            <div class="avatar" id="profile-avatar">MN</div>
+            <div class="avatar" id="profile-avatar">OS</div>
             <div><strong id="profile-name">Membre de l’équipe</strong><small id="profile-role">RP</small></div>
             <span class="profile-more">⌄</span>
           </div>
@@ -64,7 +64,7 @@
           <div class="top-actions">
             <span class="live-status"><i></i> Service actif</span>
             <button class="icon-button" aria-label="Notifications">♧<span class="notification-dot"></span></button>
-            <div class="avatar small" id="top-avatar">MN</div>
+            <div class="avatar small" id="top-avatar">OS</div>
             <button class="sign-out-button" id="sign-out">Déconnexion</button>
           </div>
         </header>
@@ -174,7 +174,7 @@
             </form>
           </aside>
         </section>
-        <footer class="page-footer"><span>MAISON NOIRE · PARIS</span><span>Réservations disponibles le vendredi & samedi</span><span>v1.0</span></footer>
+        <footer class="page-footer"><span>OSIRIS · PARIS</span><span>Réservations disponibles le vendredi & samedi</span><span>v1.0</span></footer>
       </main>
     </div>
     <script type="module" src="login-guard.js"></script>

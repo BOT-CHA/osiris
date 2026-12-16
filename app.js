@@ -54,8 +54,8 @@ function showApp(profile) {
   $("#venue-dot").setAttribute("title", "Espace Supabase connecté");
   $("#venue-dot").classList.add("connected");
   const initials = profile.displayName.split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
-  $("#profile-avatar").textContent = initials || "MN";
-  $("#top-avatar").textContent = initials || "MN";
+  $("#profile-avatar").textContent = initials || "OS";
+  $("#top-avatar").textContent = initials || "OS";
   $("#auth-loading").hidden = true;
   $("#login-form").hidden = true;
   $("#app-error").hidden = true;

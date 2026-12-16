@@ -175,3 +175,4 @@ body { -webkit-font-smoothing: antialiased; }
 .group-title { margin: 14px 0 8px; font-weight: 600; }
 .group-list, .top-rp { list-style: none; padding: 0; margin: 8px 0; font-size: 13px; }
 .group-list li, .top-rp li { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; }
+.brand-logo { width: 42px; height: auto; flex: none; }
