@@ -42,12 +42,12 @@
         <nav class="main-nav" aria-label="Navigation principale">
           <a class="nav-link active" href="#reservations"><span class="nav-icon">▦</span> Réservations <span class="nav-count" id="nav-count">0</span></a>
           <a class="nav-link" href="#plan"><span class="nav-icon">⌗</span> Plan de salle</a>
-          <a class="nav-link" href="#top-rp"><span class="nav-icon">♧</span> Top RP</a>
+          <a class="nav-link" href="#bottle-menu" id="bottle-menu-link"><span class="nav-icon">♢</span> Carte bouteilles</a>
         </nav>
         <div class="sidebar-bottom">
           <div class="venue-card">
             <span class="venue-dot" id="venue-dot"></span>
-            <div><strong>Osiris</strong><small>Paris 8e · Ouvert ce soir</small></div>
+            <div><strong>Puelba 8e</strong></div>
             <span class="venue-more">···</span>
           </div>
           <div class="profile">
@@ -70,6 +70,7 @@
         </header>
         <div class="app-error" id="app-error" role="alert" aria-live="polite">Connexion à Supabase…</div>
 
+        <div id="reservations-view">
         <section class="page-heading">
           <div>
             <p class="eyebrow">VOTRE SALLE, EN UN COUP D’ŒIL</p>
@@ -91,11 +92,6 @@
             <div class="overview-label">CLIENTS ATTENDUS</div>
             <div class="overview-value" id="guest-count">0</div>
             
-          </article>
-          <article class="overview-card">
-            <div class="card-icon blue-icon">♧</div>
-            <div class="overview-label">TOP RP</div>
-            <ol id="top-rp" class="top-rp"></ol>
           </article>
           <article class="overview-card">
             <div class="card-icon purple-icon">↗</div>
@@ -135,12 +131,12 @@
               <div class="empty-illustration"><span>✦</span><div class="empty-table">T</div></div>
               <h3>À vous de jouer</h3>
               <p>Sélectionnez une table sur le plan pour consulter ses détails ou créer une réservation.</p>
-              <div class="quick-tip"><span>✧</span> Les vendredis et samedis, uniquement.</div>
+              <div class="quick-tip"><span>✧</span> Réservations le samedi · vendredi 18/12 exceptionnel.</div>
             </div>
             <form id="booking-form" class="booking-form" hidden>
               <div class="selected-table">
                 <div class="table-number" id="selected-table-number">T01</div>
-                <div><strong id="selected-table-name">Table 01</strong><small id="selected-table-capacity">8 places · Espace VIP</small><small id="selected-table-quota" class="selected-table-quota">Quota indicatif : —</small></div>
+                <div><strong id="selected-table-name">Table 01</strong><small id="selected-table-capacity">8 places · Espace VIP</small><small id="selected-table-quota" class="selected-table-quota">Quota indicatif : —</small><small id="selected-table-profit" class="selected-table-profit">Potentiel bénéfice : —</small></div>
                 <span class="availability-pill" id="availability-pill">Disponible</span>
               </div>
               <input type="hidden" id="table-id">
@@ -161,8 +157,9 @@
               <ul class="group-list" id="group-list"></ul>
               <div class="seats-message" id="seats-message"></div>
               <div class="bottle-section">
-                <div class="bottle-heading"><span>Propositions selon le total</span></div>
-                <div class="bottle-list" id="bottle-list"></div>
+                <div class="bottle-heading"><span>Bouteilles à sélectionner</span><span id="bottle-budget-label" class="bottle-tag">Budget : 0 €</span></div>
+                <div class="bottle-selection-summary"><span id="bottle-selection-total">Sélection : 0 €</span><strong id="bottle-budget-left">Reste : 0 €</strong></div>
+                <div class="booking-bottle-list" id="booking-bottle-list"></div>
               </div>
               <p class="form-error" id="form-error" role="alert"></p>
               <div class="form-actions">
@@ -174,7 +171,12 @@
             </form>
           </aside>
         </section>
-        <footer class="page-footer"><span>OSIRIS · PARIS</span><span>Réservations disponibles le vendredi & samedi</span><span>v1.0</span></footer>
+        <footer class="page-footer"><span>PUELBA 8E</span><span>Réservations le samedi · exception vendredi 18/12/2026</span><span>v1.1</span></footer>
+        </div>
+        <section class="bottle-menu-view" id="bottle-menu" hidden>
+          <div class="page-heading"><div><p class="eyebrow">PUELBA 8E</p><h1>Carte des bouteilles<span class="heading-period">.</span></h1><p class="page-subtitle">Retrouvez les références et tarifs disponibles au club.</p></div></div>
+          <div id="bottle-menu-catalog" class="bottle-menu-catalog"></div>
+        </section>
       </main>
     </div>
     <script type="module" src="login-guard.js"></script>
