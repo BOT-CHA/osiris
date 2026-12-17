@@ -237,9 +237,14 @@ function renderDates() {
 
 function renderFloorplan() {
   const booked = new Map(currentReservations().map((item) => [item.tableId, item]));
+  const liveClients = selectedTable ? readClients() : null;
+  const liveBudget = liveClients?.reduce((sum, client) => sum + (client.budget || 0), 0) ?? 0;
   $("#floorplan").innerHTML = `<svg viewBox="90 20 440 605" aria-hidden="true"><path d="${walls}"/></svg>` + tables.map((t) => {
     const r = booked.get(t.id);
-    const quota = r ? quotaPerClient(r) : null;
+    const isEditingThisTable = selectedTable?.id === t.id && $("#booking-form") && !$("#booking-form").hidden;
+    const quota = isEditingThisTable
+      ? (liveClients.length ? liveBudget / liveClients.length : null)
+      : (r ? quotaPerClient(r) : null);
     const hasReference = t.zone.quotaMin != null;
     const quotaClass = quota == null || !hasReference ? "" : quota >= t.zone.quotaMin ? " quota-good" : " quota-low";
     const quotaText = quota == null ? "" : `${formatQuota(quota)}`;
@@ -380,6 +385,8 @@ function updateBudget() {
   $("#seats-message").classList.toggle("warning", clients.length > max);
   const options = suggestions(total);
   $("#bottle-list").innerHTML = options.length ? options.map(({ items, rest }) => `<div class="bottle-option"><span>${items.map((b) => b.name).join(" + ")}<em>reste ${euro(rest)}</em></span><strong>${euro(total - rest)}</strong></div>`).join("") : `<div class="no-bottles">Il faut au moins 200 € pour une bouteille.</div>`;
+  // Recalculer aussi le quota affiché directement sur le plan, sans attendre l'enregistrement.
+  renderFloorplan();
 }
 
 $("#booking-form").addEventListener("submit", async (event) => {
