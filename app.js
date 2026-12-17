@@ -3,12 +3,12 @@ import { deleteReservation, listReservations, saveReservation } from "./src/data
 import { attachClients, saveClients } from "./clients.js";
 
 const zones = {
-  ultra: { name: "Ultra", price: "150 €", min: 15, max: 17, color: "#d32f2f", p: [[228,317],[202,339],[255,339],[228,364]] },
-  royal: { name: "Royal", price: "100–110 €", min: 15, max: 17, color: "#7b1fc4", p: [[313,482],[313,505],[313,528]] },
-  mini: { name: "Mini Royal", price: "100–110 €", min: 10, max: 12, color: "#f5e000", p: [[311,311]] },
-  piste: { name: "Piste / Estrade", price: "100–110 €", min: 12, max: 14, color: "#2f5bd8", p: [[394,327],[394,353],[394,380],[425,465],[406,483],[388,501]] },
-  vip: { name: "VIP", price: "70 €", min: 10, max: 12, color: "#000000", p: [[132,295],[132,337],[132,378],[132,421]] },
-  rotonde: { name: "Rotonde", price: "60 €", min: 10, max: 12, color: "#6fbd45", p: [[158,489],[173,541],[224,556],[468,489],[457,543],[406,556]] },
+  ultra: { name: "Ultra", price: "150 €", quotaMin: 150, min: 15, max: 17, color: "#d32f2f", p: [[228,317],[202,339],[255,339],[228,364]] },
+  royal: { name: "Royal", price: "100–110 €", quotaMin: 100, min: 15, max: 17, color: "#7b1fc4", p: [[313,482],[313,505],[313,528]] },
+  mini: { name: "Mini Royal", price: "100–110 €", quotaMin: 100, min: 10, max: 12, color: "#f5e000", p: [[311,311]] },
+  piste: { name: "Piste / Estrade", price: "100–110 €", quotaMin: 100, min: 12, max: 14, color: "#2f5bd8", p: [[394,327],[394,353],[394,380],[425,465],[406,483],[388,501]] },
+  vip: { name: "VIP", price: "70 €", quotaMin: 70, min: 10, max: 12, color: "#000000", p: [[132,295],[132,337],[132,378],[132,421]] },
+  rotonde: { name: "Rotonde", price: "60 €", quotaMin: 60, min: 10, max: 12, color: "#6fbd45", p: [[158,489],[173,541],[224,556],[468,489],[457,543],[406,556]] },
   carre: { name: "Carré", price: "40 €", min: null, max: 40, color: "#f0964a", p: [[351,160],[383,160],[331,189],[331,226],[279,606],[313,606],[348,606]] }
 };
 let tableNumber = 0;
@@ -203,6 +203,20 @@ function euro(value) {
   return new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 }).format(value) + " €";
 }
 
+function quotaPerClient(reservation) {
+  const guests = Number(reservation?.guests) || 0;
+  const budget = Number(reservation?.budget) || 0;
+  return guests > 0 ? budget / guests : null;
+}
+
+function formatQuota(value) {
+  return new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 }).format(value) + " €";
+}
+
+function quotaReference(zone) {
+  return zone.quotaMin == null ? "Non défini" : `${zone.price} / pers.`;
+}
+
 function renderDates() {
   const dates = serviceDates().slice(dateOffset, dateOffset + 6);
   $("#date-strip").innerHTML = dates.map((date) => {
@@ -225,8 +239,13 @@ function renderFloorplan() {
   const booked = new Map(currentReservations().map((item) => [item.tableId, item]));
   $("#floorplan").innerHTML = `<svg viewBox="90 20 440 605" aria-hidden="true"><path d="${walls}"/></svg>` + tables.map((t) => {
     const r = booked.get(t.id);
-    const label = `${t.label}, ${r ? "réservée" : "disponible"}`;
-    return `<button class="table-marker${r ? " booked" : ""}${selectedTable?.id === t.id ? " selected" : ""}" style="left:${t.x}%;top:${t.y}%;--zone:${t.zone.color}" data-table="${t.id}" aria-label="${label}" title="${label}">${r ? "✓" : t.short}</button>`;
+    const quota = r ? quotaPerClient(r) : null;
+    const hasReference = t.zone.quotaMin != null;
+    const quotaClass = quota == null || !hasReference ? "" : quota >= t.zone.quotaMin ? " quota-good" : " quota-low";
+    const quotaText = quota == null ? "" : `${formatQuota(quota)}`;
+    const referenceText = hasReference ? ` · indicatif ${quotaReference(t.zone)}` : " · indicatif non défini";
+    const label = `${t.label}, ${r ? `réservée · quota ${quotaText}/pers.${referenceText}` : "disponible"}`;
+    return `<button class="table-marker${r ? " booked" : ""}${quotaClass}${selectedTable?.id === t.id ? " selected" : ""}" style="left:${t.x}%;top:${t.y}%;--zone:${t.zone.color}" data-table="${t.id}" aria-label="${escapeHtml(label)}" title="${escapeHtml(label)}">${r ? quotaText : t.short}</button>`;
   }).join("");
   $("#floorplan").querySelectorAll(".table-marker").forEach((b) => b.addEventListener("click", () => selectTable(b.dataset.table)));
   $("#zone-legend").innerHTML = Object.values(zones).map((z) => `<span><i style="background:${z.color}"></i>${z.name} · ${z.price}${z.min ? ` · ${z.min}–${z.max} pers.` : ""}</span>`).join("");
@@ -272,6 +291,7 @@ function selectTable(id) {
   $("#selected-table-number").textContent = selectedTable.short;
   $("#selected-table-name").textContent = selectedTable.label;
   $("#selected-table-capacity").textContent = `${selectedTable.zone.min ? `${selectedTable.zone.min}–${selectedTable.zone.max} personnes · ` : ""}repère ${selectedTable.zone.price}`;
+  $("#selected-table-quota").textContent = selectedTable.zone.quotaMin == null ? "Quota indicatif non défini" : `Quota indicatif : ${quotaReference(selectedTable.zone)}`;
   $("#availability-pill").textContent = reservation ? "Réservée" : "Disponible";
   $("#availability-pill").classList.toggle("booked-pill", Boolean(reservation));
   $("#save-booking").innerHTML = reservation ? "Modifier la réservation <span>→</span>" : "Confirmer la table <span>→</span>";
@@ -341,6 +361,19 @@ function updateBudget() {
   const total = clients.reduce((sum, c) => sum + (c.budget || 0), 0);
   $("#group-count").textContent = `${clients.length} client${clients.length > 1 ? "s" : ""} · total table`;
   $("#group-total").textContent = euro(total);
+  if (selectedTable) {
+    const liveQuota = clients.length ? total / clients.length : null;
+    const reference = selectedTable.zone.quotaMin;
+    const quotaElement = $("#selected-table-quota");
+    if (liveQuota == null) {
+      quotaElement.textContent = `Quota indicatif : ${quotaReference(selectedTable.zone)} · quota réel en attente`;
+      quotaElement.classList.remove("quota-good", "quota-low");
+    } else {
+      quotaElement.textContent = `Quota : ${formatQuota(liveQuota)} / pers. · indicatif : ${quotaReference(selectedTable.zone)}`;
+      quotaElement.classList.toggle("quota-good", reference != null && liveQuota >= reference);
+      quotaElement.classList.toggle("quota-low", reference != null && liveQuota < reference);
+    }
+  }
   $("#group-list").innerHTML = clients.map((c) => `<li><span>@${escapeHtml(c.instagram || "?")}</span><b>${euro(c.budget || 0)}</b></li>`).join("");
   const max = selectedTable?.seats ?? 0;
   $("#seats-message").textContent = clients.length > max ? `Capacité conseillée dépassée (${max})` : `${max - clients.length} place(s) restante(s)`;
